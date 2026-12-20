@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Big Red plan of the week</title>
-<meta name="claude:search" content="An editable squadron plan of the week laid out as one landscape letter page with the command logo. Five weekday columns list each day's events by time, event, location and required personnel, with notes, sailor support contacts, long range plan, schools, recognition and signature blocks along the bottom. Pick the week's dates, edit any text, add, duplicate or copy events to other days, swap pictures, undo, and copy the week as plain text. Red and white printable weekly schedule, like a readiness tracker.">
+<meta name="claude:search" content="An editable squadron plan of the week laid out as one landscape letter page with the command logo. Five weekday columns list each day's events by time, event, location and required personnel, with notes, sailor support contacts, long range plan, schools, recognition and signature blocks along the bottom. Pick the week's dates, edit any text, add, duplicate or copy events to other days, swap pictures, undo, save and open week files, print, and copy the week as plain text. Red and white printable weekly schedule, like a readiness tracker.">
+<meta name="robots" content="noindex, nofollow, noarchive">
 <style>
 :root{--fc:"Barlow Condensed","Roboto Condensed","Arial Narrow","Helvetica Neue Condensed",sans-serif-condensed,Arial,sans-serif;--fb:Barlow,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color-scheme:light dark;--bg:light-dark(#dcd9d6,#0f0d0e);--ink:#161414;--mute:#5e5858;--line:#d9d5d2;--red:#c00000;--redt:#fbeaea;--rink:#a00000;--bar:light-dark(#efedeb,#1b1819);--bink:light-dark(#161414,#f1eeee);--btn:light-dark(#fff,#262223);--bl:light-dark(#cfcac6,#3a3436)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -45,6 +46,9 @@ button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline
   <label for="wk">Week of <input type="date" id="wk"></label>
   <button id="undo" disabled>Undo</button>
   <button id="copy">Copy as text</button>
+  <button id="save">Save week</button>
+  <button id="open">Open week</button>
+  <button id="print" hidden>Print</button>
   <button id="priv">Privacy</button>
   <span class="sp"></span>
   <span id="st" aria-live="polite"></span>
@@ -85,6 +89,7 @@ button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline
 </dialog>
 <div id="pop" role="menu"></div>
 <input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="wfile" accept=".json,application/json" hidden>
 
 <style>
 /* the sheet: 11 x 8.5 in at 96px/in */
@@ -355,6 +360,39 @@ pn.addEventListener("cancel",e=>{if(!seen())e.preventDefault()});
 const seen=()=>{try{return sessionStorage.getItem("pow-privacy-ok")==="1"}catch(e){return false}};
 $("priv").onclick=showPN;
 if(!seen())showPN();
+// save / open a week as a file, and print
+const inClaude=!!window.claude?.use;
+let dl=null;
+if(inClaude){$("save").hidden=true;window.claude.use("downloads").then(d=>{dl=d;if(d)$("save").hidden=false}).catch(()=>{})}
+else $("print").hidden=false;
+$("print").onclick=()=>{closePop();try{window.print()}catch(e){$("st").textContent="Use Ctrl+P to print"}};
+$("save").onclick=async()=>{
+ const filename=`POW week of ${S.days[0]?.date||"plan"}.json`;
+ const data=JSON.stringify({app:"big-red-pow",version:1,S},null,1);
+ if(inClaude){
+  if(!dl){$("st").textContent="Saving files isn't available here";return}
+  try{await dl.save({filename,data});$("st").textContent="Week saved"}
+  catch(e){$("st").textContent=e?.code==="declined"?"Save cancelled":"Couldn't save the file here"}
+  return}
+ try{const u=URL.createObjectURL(new Blob([data],{type:"application/json"}));const a=document.createElement("a");a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);$("st").textContent="Week saved to your downloads"}
+ catch(e){$("st").textContent="Couldn't save the file"}
+};
+$("open").onclick=()=>{closePop();$("wfile").click()};
+const str=v=>v==null?"":String(v);
+function clean(o){
+ const s=upgrade(o);
+ for(const k of Object.keys(ORIG))if(k!=="days")s[k]=str(s[k]);
+ s.days=s.days.slice(0,7).map((d,i)=>({d:str(d?.d),n:str(d?.n),m:str(d?.m),date:str(d?.date),note:str(d?.note),img:str(d?.img),ev:(Array.isArray(d?.ev)?d.ev:[]).map(e=>[0,1,2,3].map(j=>str(Array.isArray(e)?e[j]:"")))}));
+ return s;
+}
+$("wfile").addEventListener("change",async e=>{
+ const f=e.target.files?.[0];e.target.value="";if(!f)return;
+ try{
+  const o=JSON.parse(await f.text());
+  if(o?.app!=="big-red-pow"||!Array.isArray(o?.S?.days))throw 0;
+  snap();S=clean(o.S);render();persist(`Opened week of ${S.days[0]?.d||""} ${S.days[0]?.n||""} ${S.days[0]?.m||""}`.trim());
+ }catch(err){$("st").textContent="That file isn't a saved Plan of the Week"}
+});
 // older saves get the new fields
 function upgrade(s){
  for(const k of Object.keys(ORIG))if(s[k]===undefined)s[k]=clone(ORIG[k]);
