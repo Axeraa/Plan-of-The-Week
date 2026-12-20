@@ -62,7 +62,7 @@ button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline
 #pn ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
 #pn li{display:grid;grid-template-columns:22px 1fr;gap:8px}
 #pn li::before{content:"✓";color:var(--red);font-weight:800}
-#pn .fine{font-size:14px;color:#4a4444;background:#f4f2f0;border-radius:8px;padding:10px 12px}
+#pn .fine{margin:0 0 8px;font-size:14px;color:#4a4444;background:#f4f2f0;border-radius:8px;padding:10px 12px}
 #pn button{width:100%;margin-top:16px;background:var(--red);border-color:var(--red);color:#fff;font-size:16px}
 @media print{#pn{display:none}}
 </style>
@@ -78,6 +78,7 @@ button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline
       <li>Your plan edits are saved in this browser's local storage so they are still here next time</li>
       <li>Saved edits stay on this device until you press "New blank week" or clear your browser data</li>
     </ul>
+    <p class="fine"><b>Unofficial tool.</b> This tool was developed independently on personal time, using personal equipment and resources. It is not an official product of any government agency or military command, and is not endorsed by or affiliated with any of them. It is provided "as is," without warranty of any kind. The official Plan of the Week remains the authoritative source; verify all times, locations, and requirements against it.</p>
     <p class="fine">This tool is intended for use on authorized government or command-approved devices only. Users are responsible for ensuring the device, browser, and work environment comply with applicable DoD and Privacy Act requirements. Handle accordingly.</p>
     <button id="pnOk" autofocus>I understand</button>
   </div>
@@ -167,7 +168,7 @@ button:focus-visible,input:focus-visible,[contenteditable]:focus-visible{outline
     <div class="box" id="recBox"></div>
   </section>
   <section class="sig" id="sig"></section>
-  <div class="credit">Programmed by AZ2 Lavelle</div>
+  <div class="credit">Unofficial tool. Not an official government product. Developed independently on personal time. · Programmed by AZ2 Lavelle</div>
 </article></div></main>
 
 <script>
